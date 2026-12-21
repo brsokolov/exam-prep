@@ -1,0 +1,55 @@
+﻿name: Progress Check (Issues)
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+  issues:
+    types: [opened, closed, reopened, edited]
+
+jobs:
+  progress:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check gh
+        run: gh --version
+
+      - name: Run progress check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/check_progress.py \
+            --repo "${{ github.repository }}" \
+            --json > progress.json
+          cat progress.json
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: progress
+          path: progress.json
+
+      - name: Summary
+        run: |
+          python - <<'PY'
+          import json
+          data = json.load(open("progress.json"))
+          total = data["total_done"] + data["total_todo"]
+          pct = (data["total_done"] / total * 100) if total else 0
+          print(f"### Прогресс: {data['total_done']}/{total} ({pct:.1f}%)")
+          for subject, d in data["by_subject"].items():
+              print(f"- **{subject}**: {d['done']}/{d['done']+d['todo']}")
+          PY
+          >> $GITHUB_STEP_SUMMARY
