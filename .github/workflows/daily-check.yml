@@ -1,0 +1,66 @@
+﻿name: Daily Task Check
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run progress check
+        id: progress
+        run: |
+          python scripts/check_progress.py | tee progress.txt
+          echo "----"
+          cat progress.txt
+
+      - name: Create reminder issue if tasks remain
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const text = fs.readFileSync('progress.txt', 'utf8');
+            const todoMatch = text.match(/todo=(\d+)/g);
+            const todo = todoMatch ? todoMatch.reduce((a, m) => a + parseInt(m.split('=')[1]), 0) : 0;
+            if (todo > 0) {
+              const title = `Ежедневный контроль: осталось задач — ${todo}`;
+              const body = `Автоматический отчёт.\n\n\`\`\`\n${text}\n\`\`\`\n\nПроверь \`tasks.md\` и отметь выполненные задачи.`;
+              const issues = await github.rest.issues.listForRepo({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: 'open',
+                labels: 'daily-check'
+              });
+              const existing = issues.data.find(i => i.title.startsWith('Ежедневный контроль'));
+              if (existing) {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: existing.number,
+                  body
+                });
+              } else {
+                await github.rest.issues.create({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  title,
+                  body,
+                  labels: ['daily-check']
+                });
+              }
+            } else {
+              core.info('Все задачи выполнены — напоминание не требуется.');
+            }
