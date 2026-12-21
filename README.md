@@ -1,4 +1,4 @@
-# Подготовка к экзаменам 2026–2027
+﻿# Подготовка к экзаменам 2026–2027
 
 ![Daily Task Check](https://github.com/brsokolov/exam-prep/actions/workflows/daily-check.yml/badge.svg)
 ![Issues](https://img.shields.io/github/issues/brsokolov/exam-prep)
@@ -76,3 +76,4 @@ exam-prep/
 2. Ошибки фиксируй в `templates/error-log.md`.
 3. Раз в неделю обновляй `docs/results.md`.
 4. Задачи из `tasks.md` можно переносить в GitHub Issues.
+
