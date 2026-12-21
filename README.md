@@ -1,6 +1,7 @@
-﻿# Подготовка к экзаменам 2026–2027
+# Подготовка к экзаменам 2026–2027
 
 ![Daily Task Check](https://github.com/brsokolov/exam-prep/actions/workflows/daily-check.yml/badge.svg)
+![Progress Check](https://github.com/brsokolov/exam-prep/actions/workflows/progress.yml/badge.svg)
 ![Issues](https://img.shields.io/github/issues/brsokolov/exam-prep)
 ![Last commit](https://img.shields.io/github/last-commit/brsokolov/exam-prep)
 
@@ -25,14 +26,21 @@ git clone https://github.com/brsokolov/exam-prep.git
 cd exam-prep
 ```
 
-2. Проверь прогресс:
+2. Проверь прогресс локально (требуется `gh auth login`):
 
 ```bash
 python scripts/check_progress.py
 ```
 
-3. Открой `tasks.md` и отметь выполненные задачи (`[x]`).
-4. Заполни `templates/error-log.md` по итогам дня.
+3. Открой [Issues](https://github.com/brsokolov/exam-prep/issues) — статус задач ведётся там.
+4. Разбор ошибок фиксируй в `templates/error-log.md`.
+
+## Как считается статус
+
+- **Задачи:** `open` / `closed` в GitHub Issues — это источник истины для прогресса.
+- **Дни интенсива:** колонка «Статус» в таблице расписания ниже (`[x]`).
+- **CI:** `.github/workflows/progress.yml` запускает `scripts/check_progress.py` по расписанию и при изменении Issues.
+- **Локально:** `python scripts/check_progress.py` (читает Issues через `gh`).
 
 ## Расписание интенсива (1–8 января)
 
@@ -48,32 +56,37 @@ python scripts/check_progress.py
 | 08.01 | Пт | Итоговая диагностика (15 заданий) | Итоговая диагностика (8–10 задач) | План на январь | [Все открытые](https://github.com/brsokolov/exam-prep/issues?q=is%3Aissue+is%3Aopen) | [ ] |
 
 > **Режим дня:** 2–2,5 часа в день. Утро — теория, день — практика, вечер — отдых.  
-> **Правило:** каждый день заполняй `templates/error-log.md` и отмечай статус в таблице.
+> **Правило:** каждый день заполняй `templates/error-log.md` и отмечай статус дня в таблице.
 
 ## Issues и Milestones
 - [Все issues](https://github.com/brsokolov/exam-prep/issues)
-- [Milestones](https://github.com/brsokolov/exam-prep/milestones)
 - [Открытые задачи](https://github.com/brsokolov/exam-prep/issues?q=is%3Aissue+is%3Aopen)
+- [Закрытые задачи](https://github.com/brsokolov/exam-prep/issues?q=is%3Aissue+is%3Aclosed)
+- [Milestones](https://github.com/brsokolov/exam-prep/milestones)
 
 ## Структура
 
 ```text
 exam-prep/
-├── .github/workflows/   # daily-check.yml
+├── .github/workflows/   # daily-check.yml, progress.yml
 ├── docs/                # plan.md, winter-intensive.md, results.md
-├── tasks/               # задачи по предметам
+├── tasks/               # исходные списки задач по предметам
 │   ├── math/
 │   ├── russian/
 │   └── informatics/
 ├── templates/           # error-log.md, daily-checklist.md
-├── scripts/             # check_progress.py
-├── tasks.md             # единый реестр (OpenSpec)
+├── scripts/             # check_progress.py (прогресс по Issues)
+├── tasks.md             # OpenSpec-бэклог (источник для Issues)
+├── .gitattributes
+├── LICENSE
 └── README.md
 ```
 
 ## Как работать
-1. Ежедневно отмечай выполнение в `templates/daily-checklist.md` или в `tasks/<subject>/tasks.md`.
-2. Ошибки фиксируй в `templates/error-log.md`.
-3. Раз в неделю обновляй `docs/results.md`.
-4. Задачи из `tasks.md` можно переносить в GitHub Issues.
 
+1. **Статус задач живёт в GitHub Issues.** Открытая задача — `open`, выполненная — `closed`. При изменении issues прогресс пересчитывается workflow.
+2. **Ежедневно** отмечай выполненный день в таблице расписания (`[x]` в колонке «Статус») и фиксируй разбор в `templates/error-log.md`.
+3. **Ошибки и повторения** веди в `templates/error-log.md`.
+4. **Раз в неделю** обновляй `docs/results.md` (фактические баллы пробников).
+5. **`tasks.md`** — исходный реестр задач (OpenSpec-бэклог). Нужен для создания/восстановления Issues, а не для отслеживания статуса.
+6. **Проверка прогресса локально:** `python scripts/check_progress.py`. В CI то же самое делает `.github/workflows/progress.yml`.
