@@ -84,7 +84,6 @@ exam-prep/
 
 ## Как работать
 
-<<<<<<< HEAD
 1. **Статус задач живёт в GitHub Issues.** Открытая задача — `open`, выполненная — `closed`. При изменении issues прогресс пересчитывается workflow.
 2. **Ежедневно** отмечай выполненный день в таблице расписания (`[x]` в колонке «Статус») и фиксируй разбор в `templates/error-log.md`.
 3. **Ошибки и повторения** веди в `templates/error-log.md`.
@@ -92,5 +91,3 @@ exam-prep/
 5. **`tasks.md`** — исходный реестр задач (OpenSpec-бэклог). Нужен для создания/восстановления Issues, а не для отслеживания статуса.
 6. **Проверка прогресса локально:** `python scripts/check_progress.py`. В CI то же самое делает `.github/workflows/progress.yml`.
 =======
-
->>>>>>> b680c32 (docs: use direct issue links instead of search filters)
